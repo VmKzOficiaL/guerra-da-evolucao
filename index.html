@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Guerra da Evolução — Os primeiros sinais</title>
+<link rel="icon" href="dna.png">
+<link rel="stylesheet" href="site.css">
+<main>
+ <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+   <!-- Derive soft alpha from the light in each asset before applying the scroll transform. -->
+   <filter id="dna-alpha" color-interpolation-filters="sRGB">
+    <feColorMatrix values="1 0 0 0 0
+                           0 1 0 0 0
+                           0 0 1 0 0
+                           2 2 2 0 -0.16"/>
+   </filter>
+   <filter id="gold-alpha" color-interpolation-filters="sRGB">
+    <feColorMatrix values="1 0 0 0 0
+                           0 1 0 0 0
+                           0 0 1 0 0
+                           2 2 0 0 -0.55"/>
+   </filter>
+  </defs>
+ </svg>
+ <section class="hero" aria-label="Apresentação">
+  <div class="sky"></div>
+  <div class="sparks" aria-hidden="true"></div>
+  <div class="intro">
+  <div class="dna" aria-hidden="true">
+   <img src="dna.png" alt="">
+   <svg viewBox="0 0 1254 1254">
+    <path d="M612 1000 L718 942 L756 946 L775 901 M661 620 L700 606 L710 575 L785 492 L786 419 L772 385 M749 586 L821 513 L804 446"/>
+   </svg>
+  </div>
+  <h1 aria-label="A Guerra da Evolução"></h1>
+  <p>E se as descobertas concedessem poderes?</p>
+  <a class="cta" href="leitor.html"><svg width="1.45em" height="1.45em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 6Q7 2 2 4V19Q7 17 12 21Q17 17 22 19V4Q17 2 12 6V21"/></svg>Ler o prólogo</a>
+  </div>
+  <button class="motion" type="button" hidden>Ativar animações</button>
+ </section>
+ <article id="prologo">
+  <a href="capa.png" aria-label="Ampliar a capa do prólogo"><img src="capa.png" alt="Einstein e os conselheiros diante do símbolo da Antievolução" width="1024" height="1536"></a>
+  <div><small>Prólogo</small><h2>Os primeiros sinais</h2>
+  <p>Cinco países são atacados. Em todos eles, o mesmo símbolo. Einstein reúne o Conselho dos Sete.</p>
+  <a class="zoom" href="capa.png">Ampliar capa</a>
+  <p class="note"><a class="cta" href="leitor.html">Ler o prólogo</a></p></div>
+ </article>
+</main>
+<dialog id="cover" aria-label="Capa ampliada do prólogo">
+ <form method="dialog"><button autofocus>← Voltar</button></form>
+ <img src="capa.png" alt="Capa de A Guerra da Evolução — Os primeiros sinais" width="1024" height="1536">
+</dialog>
+<footer><a href="https://www.tiktok.com/@guerradaevolucao" target="_blank" rel="noopener noreferrer"><svg width="24" height="26" viewBox="0 0 24 26" fill="currentColor" aria-hidden="true"><path d="M13 2h4q.5 5 6 6v4q-4 0-6-2v8a7.5 7.5 0 1 1-8-8v4a3.5 3.5 0 1 0 4 4z"/></svg>TikTok · @guerradaevolucao</a></footer>
+<script>
+const field=document.querySelector('.sparks')
+for(let i=0;i<54;i++){
+ const spark=document.createElement('i')
+ const x=Math.random()*100
+ spark.style.cssText='left:'+x+'%;color:'+(x<50?'#ff7722':'#19beff')+';animation-delay:-'+Math.random()*10+'s;animation-duration:'+(4+Math.random()*6)+'s'
+ field.append(spark)
+}
+const hero=document.querySelector('.hero')
+const intro=document.querySelector('.intro')
+const chapter=document.querySelector('#prologo')
+const cover=document.querySelector('#cover')
+for(const link of chapter.querySelectorAll('a[href="capa.png"]')){
+ link.setAttribute('aria-haspopup','dialog')
+ link.addEventListener('click',event=>{
+  event.preventDefault()
+  cover.showModal()
+  cover.scrollTop=0
+ })
+}
+cover.addEventListener('click',event=>{
+ if(event.target===cover)cover.close()
+})
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+const motionButton=document.querySelector('.motion')
+const motionKey='guerra-motion-v1'
+let preference=null
+try{
+ const saved=localStorage.getItem(motionKey)
+ if(saved==='on'||saved==='off') preference=saved==='on'
+}catch{}
+let enabled, pending=false
+
+function renderZoom(){
+ pending=false
+ if(!enabled) return
+ const height=hero.offsetHeight
+ const distance=Math.max(0,Math.min(scrollY,height))
+ const progress=distance/height
+ const reveal=Math.max(0,Math.min(1,(innerHeight-height+distance)/(innerHeight*.78)))
+ intro.style.transform='translateY('+distance*.34+'px) scale('+(1-.48*progress)+')'
+ intro.style.opacity=1-progress**2
+ chapter.style.transform='scale('+(.58+.42*reveal)+')'
+}
+function scheduleZoom(){
+ if(enabled && !pending){
+  pending=true
+  requestAnimationFrame(renderZoom)
+ }
+}
+function setMotion(on){
+ enabled=on
+ motionButton.hidden=false
+ motionButton.textContent=on?'Pausar animações':'Ativar animações'
+ document.documentElement.classList.toggle('still',!on)
+ if(!on){
+  intro.style.transform=intro.style.opacity=chapter.style.transform=''
+ }else renderZoom()
+}
+motionButton.addEventListener('click',()=>{
+ preference=!enabled
+ setMotion(preference)
+ try{localStorage.setItem(motionKey,preference?'on':'off')}catch{}
+})
+reduced.addEventListener('change',()=>setMotion(preference ?? !reduced.matches))
+setMotion(preference ?? !reduced.matches)
+window.addEventListener('scroll',scheduleZoom,{passive:true})
+window.addEventListener('resize',scheduleZoom)
+window.addEventListener('pageshow',scheduleZoom)
+</script>
+</html>
+
+
