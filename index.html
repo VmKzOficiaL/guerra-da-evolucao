@@ -70,7 +70,7 @@ for(let i=0;i<54;i++){
 }
 const hero=document.querySelector('.hero')
 const intro=document.querySelector('.intro')
-const chapter=document.querySelector('#prologo')
+const chapters=document.querySelectorAll('main > article')
 const cover=document.querySelector('#cover')
 if(capituloUm.paginas.length>1){
  const card=document.querySelector('#capitulo-1')
@@ -115,10 +115,14 @@ function renderZoom(){
  const height=hero.offsetHeight
  const distance=Math.max(0,Math.min(scrollY,height))
  const progress=distance/height
- const reveal=Math.max(0,Math.min(1,(innerHeight-height+distance)/(innerHeight*.78)))
+ const viewportBottom=scrollY+innerHeight
  intro.style.transform='translateY('+distance*.34+'px) scale('+(1-.48*progress)+')'
  intro.style.opacity=1-progress**2
- chapter.style.transform='scale('+(.58+.42*reveal)+')'
+ for(const chapter of chapters){
+  if(chapter.hidden) continue
+  const reveal=Math.max(0,Math.min(1,(viewportBottom-chapter.offsetTop)/(innerHeight*.78)))
+  chapter.style.transform='scale('+(.58+.42*reveal)+')'
+ }
 }
 function scheduleZoom(){
  if(enabled && !pending){
@@ -132,7 +136,8 @@ function setMotion(on){
  motionButton.textContent=on?'Pausar animações':'Ativar animações'
  document.documentElement.classList.toggle('still',!on)
  if(!on){
-  intro.style.transform=intro.style.opacity=chapter.style.transform=''
+  intro.style.transform=intro.style.opacity=''
+  for(const chapter of chapters) chapter.style.transform=''
  }else renderZoom()
 }
 motionButton.addEventListener('click',()=>{
