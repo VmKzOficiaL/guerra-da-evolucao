@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A Guerra da Evolução — Os primeiros sinais</title>
 <link rel="icon" href="dna.png">
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="site.css?v=2">
 <main>
  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -46,12 +46,20 @@
   <a class="zoom" href="capa.png">Ampliar capa</a>
   <p class="note"><a class="cta" href="leitor.html">Ler o prólogo</a></p></div>
  </article>
+ <article id="capitulo-1" hidden>
+  <a class="capa" aria-label="Ampliar a capa do capítulo 1"><img alt="Capa de O ladrão de bananas" width="1024" height="1536" loading="lazy"></a>
+  <div><small>Capítulo 1</small><h2>O ladrão de bananas</h2>
+  <p>Adam Carter apresenta sua inteligência artificial quando um homem fugindo da polícia invade o palco com um cacho de bananas.</p>
+  <a class="zoom">Ampliar capa</a>
+  <p class="note"><a class="cta" href="leitor.html?capitulo=1">Ler capítulo 1</a></p></div>
+ </article>
 </main>
 <dialog id="cover" aria-label="Capa ampliada do prólogo">
  <form method="dialog"><button autofocus>← Voltar</button></form>
  <img src="capa.png" alt="Capa de A Guerra da Evolução — Os primeiros sinais" width="1024" height="1536">
 </dialog>
 <footer><a href="https://www.tiktok.com/@guerradaevolucao" target="_blank" rel="noopener noreferrer"><svg width="24" height="26" viewBox="0 0 24 26" fill="currentColor" aria-hidden="true"><path d="M13 2h4q.5 5 6 6v4q-4 0-6-2v8a7.5 7.5 0 1 1-8-8v4a3.5 3.5 0 1 0 4 4z"/></svg>TikTok · @guerradaevolucao</a></footer>
+<script src="edicoes.js"></script>
 <script>
 const field=document.querySelector('.sparks')
 for(let i=0;i<54;i++){
@@ -64,10 +72,26 @@ const hero=document.querySelector('.hero')
 const intro=document.querySelector('.intro')
 const chapter=document.querySelector('#prologo')
 const cover=document.querySelector('#cover')
-for(const link of chapter.querySelectorAll('a[href="capa.png"]')){
+if(capituloUm.paginas.length>1){
+ const card=document.querySelector('#capitulo-1')
+ const src=capituloUm.pasta+'/'+encodeURIComponent(capituloUm.paginas[0])
+ card.querySelector('img').src=src
+ for(const link of card.querySelectorAll('.capa,.zoom'))link.href=src
+ card.hidden=false
+ const shortcut=document.createElement('a')
+ shortcut.className='chapter-link'
+ shortcut.href='leitor.html?capitulo=1'
+ shortcut.textContent='Ler capítulo 1 →'
+ intro.append(shortcut)
+}
+for(const link of document.querySelectorAll('article a:not(.cta)')){
  link.setAttribute('aria-haspopup','dialog')
  link.addEventListener('click',event=>{
   event.preventDefault()
+  const img=link.closest('article').querySelector('img')
+  cover.querySelector('img').src=img.src
+  cover.querySelector('img').alt=img.alt
+  cover.setAttribute('aria-label',img.alt)
   cover.showModal()
   cover.scrollTop=0
  })

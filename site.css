@@ -56,5 +56,8 @@ article{min-height:calc(100svh - 100px);transform-origin:center 25%;width:min(90
 html.still{scroll-behavior:auto}
 .still *,.still *:after{animation:none!important;transition:none!important}
 .still .sparks{display:none}
+article[hidden]{display:none}
+.chapter-link{display:block;width:max-content;margin:10px auto 0;padding:10px 16px;color:#ffe1a0;font:bold 17px Georgia;text-shadow:0 1px 5px #000}
+.chapter-link:hover,.chapter-link:focus-visible{text-decoration:underline}
 
 

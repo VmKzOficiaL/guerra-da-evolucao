@@ -1,21 +1,32 @@
 'use strict'
 const $ = selector => document.querySelector(selector)
 const view = $('main'), strip = $('#pages')
-const files = ['00_Capa','01_Os_primeiros_sinais','02_A_divergencia','03_O_medo_da_evolucao','04_A_decisao_do_Conselho','05_Tarde_demais']
+const disponivel = capituloUm.paginas.length > 1
+const primeiro = disponivel && new URLSearchParams(location.search).get('capitulo')==='1'
+const progressKey = primeiro ? 'capitulo-1-v1' : 'prologo-v1'
+const folder = primeiro ? capituloUm.pasta : 'HQ_01_Prologo'
+const files = primeiro ? capituloUm.paginas : ['00_Capa.png','01_Os_primeiros_sinais.png','02_A_divergencia.png','03_O_medo_da_evolucao.png','04_A_decisao_do_Conselho.png','05_Tarde_demais.png']
+if(primeiro){
+  document.title=capituloUm.titulo+' · A Guerra da Evolução'
+  $('h1 small').textContent='Capítulo 1'
+  $('h1').lastChild.textContent=capituloUm.titulo
+}
 const images = files.map((name,i)=>{
   const img = new Image(1024,1536)
-  img.alt = (i ? 'Página '+i+' — ' : '') + name.slice(3).replaceAll('_',' ')
-  img.src = 'HQ_01_Prologo/'+name+'.png'
+  img.alt = i ? 'Página '+i+' — '+(primeiro?capituloUm.titulo:name.slice(3,-4).replaceAll('_',' ')) : 'Capa'
+  if(i>2)img.loading='lazy'
+  img.src = folder+'/'+encodeURIComponent(name)
   img.draggable = false
   strip.append(img)
   return img
 })
 const last = images.length-1
+$('progress').max=last
 let page=1, vertical=false, zoom=1
 let preferredZoom=1
 const minimumZoom=()=>vertical ? 0.5 : 1
 try{
-  const saved=JSON.parse(localStorage.getItem('prologo-v1'))
+  const saved=JSON.parse(localStorage.getItem(progressKey))
   if(images[saved?.page] && Number.isInteger(saved.page)) page=saved.page
   vertical=saved?.vertical===true
 }catch{}
@@ -23,7 +34,7 @@ try{
 function controls(){
   $('#prev').disabled=page===0
   $('#prev span').textContent=page<=1?'Capa':'Anterior'
-  $('#next span').textContent=page===last?'Início':'Próxima'
+  $('#next span').textContent=page===last?(disponivel&&!primeiro?'Cap. 1':'Início'):'Próxima'
   $('#count').textContent=page?page+' de '+last:'Capa'
   $('progress').value=page
   $('#vertical').ariaPressed=String(vertical)
@@ -32,7 +43,7 @@ function controls(){
   $('#minus').disabled=zoom<=minimumZoom()
   $('#plus').disabled=zoom>=4
   view.style.cursor=zoom>1?'grab':'pointer'
-  try{localStorage.setItem('prologo-v1',JSON.stringify({page,vertical}))}catch{}
+  try{localStorage.setItem(progressKey,JSON.stringify({page,vertical}))}catch{}
 }
 
 // Keep the same point on the artwork beneath the tap as its size changes.
@@ -81,7 +92,7 @@ function hideControls(){
   layout(point)
 }
 $('#prev').onclick=()=>go(page-1)
-$('#next').onclick=()=>page===last?location.assign('index.html'):go(page+1)
+$('#next').onclick=()=>page===last?location.assign(disponivel&&!primeiro?'leitor.html?capitulo=1':'index.html'):go(page+1)
 $('#vertical').onclick=()=>mode(true)
 $('#single').onclick=()=>mode(false)
 $('#plus').onclick=()=>magnify(zoom+.25)
